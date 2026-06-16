@@ -326,13 +326,18 @@ export const EXERCISES = [
 
 export const EXERCISE_BY_ID = Object.fromEntries(EXERCISES.map((e) => [e.id, e]))
 
-// Returns exercises a given profile may safely perform, honoring equipment and
-// hypermobility status.
+// Returns exercises a given profile may safely perform, honoring equipment,
+// the chosen training style, and hypermobility status.
+//   trainingStyle: 'full' (dumbbells + bodyweight + tower)
+//                | 'calisthenics' (no dumbbells)
+//                | 'none' (no strength training at all)
 export function availableExercises(profile) {
   const hyper = profile?.parq?.hypermobility
+  const style = profile?.trainingStyle || 'full'
   return EXERCISES.filter((e) => {
     if (profile?.excludedExercises?.includes(e.id)) return false
     if (hyper && e.hypermobile === 'avoid') return false
+    if (style === 'calisthenics' && e.equipment === 'dumbbell') return false
     return true
   })
 }

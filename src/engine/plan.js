@@ -48,8 +48,10 @@ const COOLDOWN = 'Gentle walking until your breathing settles, plus light, pain-
 export function generateWorkoutPlan(profile) {
   const pool = availableExercises(profile)
   const hyper = profile?.parq?.hypermobility
+  const style = profile.trainingStyle || 'full'
+  const strengthEnabled = style !== 'none'
   const scheme = repScheme(profile.goals)
-  const days = resolveDays(profile)
+  const days = strengthEnabled ? resolveDays(profile) : 0
   const focus = profile.focusAreas?.length ? profile.focusAreas : ['legs', 'glutes', 'chest', 'back', 'core', 'arms']
   const wantsCardio = focus.includes('cardio') || true // cardio supports any goal
 
@@ -122,6 +124,8 @@ export function generateWorkoutPlan(profile) {
   const weeklyBurn = strengthBurn + cardio.estBurnPerSession * cardio.sessionsPerWeek
 
   return {
+    trainingStyle: style,
+    strengthEnabled,
     daysPerWeek: days,
     scheme,
     sessions,

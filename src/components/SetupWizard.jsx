@@ -14,6 +14,12 @@ const GOAL_OPTIONS = [
   { id: 'functional_strength', label: 'Functional strength' },
 ]
 
+const STYLE_OPTIONS = [
+  { id: 'full', title: 'Full — dumbbells + bodyweight', desc: 'Uses your dumbbells (2–25 lb) plus the tower and bodyweight moves.' },
+  { id: 'calisthenics', title: 'Calisthenics only', desc: 'No dumbbells — bodyweight and tower exercises only.' },
+  { id: 'none', title: 'No strength training', desc: 'Cardio and nutrition only. You can switch this on later.' },
+]
+
 const ACTIVITY_OPTIONS = [
   { id: 'sedentary', title: 'Mostly sitting', desc: 'Desk work, little daily walking.' },
   { id: 'light', title: 'Lightly active', desc: 'Some walking and standing through the day.' },
@@ -40,6 +46,7 @@ export default function SetupWizard({ initial, onComplete, onCancel }) {
     goals: [],
     focusAreas: [],
     cardioPref: 'walking',
+    trainingStyle: 'full',
     daysPerWeek: 'auto',
     pace: 'steady',
     dailyExtras: 1,
@@ -158,6 +165,11 @@ export default function SetupWizard({ initial, onComplete, onCancel }) {
       {step === 2 && (
         <>
           <p className="sub">How do you want to train? You have dumbbells (2–25 lb) and a pull-up/dip/push-up tower.</p>
+          <Field label="Strength training style">
+            {STYLE_OPTIONS.map((o) => (
+              <OptionCard key={o.id} title={o.title} desc={o.desc} selected={p.trainingStyle === o.id} onClick={() => set({ trainingStyle: o.id })} />
+            ))}
+          </Field>
           <Field label="Preferred cardio">
             <div className="choices">
               <Chip selected={p.cardioPref === 'walking'} onClick={() => set({ cardioPref: 'walking' })}>
@@ -168,15 +180,17 @@ export default function SetupWizard({ initial, onComplete, onCancel }) {
               </Chip>
             </div>
           </Field>
-          <Field label="How many days a week do you want to work out?">
-            <div className="choices">
-              {['auto', 1, 2, 3, 4, 5].map((d) => (
-                <Chip key={d} selected={String(p.daysPerWeek) === String(d)} onClick={() => set({ daysPerWeek: d })}>
-                  {d === 'auto' ? "Let the tool decide" : `${d} day${d > 1 ? 's' : ''}`}
-                </Chip>
-              ))}
-            </div>
-          </Field>
+          {p.trainingStyle !== 'none' && (
+            <Field label="How many days a week do you want to strength train?">
+              <div className="choices">
+                {['auto', 1, 2, 3, 4, 5].map((d) => (
+                  <Chip key={d} selected={String(p.daysPerWeek) === String(d)} onClick={() => set({ daysPerWeek: d })}>
+                    {d === 'auto' ? "Let the tool decide" : `${d} day${d > 1 ? 's' : ''}`}
+                  </Chip>
+                ))}
+              </div>
+            </Field>
+          )}
         </>
       )}
 

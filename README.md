@@ -25,6 +25,8 @@ feature**, not an afterthought.
 - **Equipment-aware routines** for dumbbells (2–25 lb) and a pull-up/dip/push-up
   tower, with warm-ups, cool-downs, rest days, and a progressive-overload scheme
   that works with *fixed* weights (reps → sets → tempo → harder variation).
+- **Choose your training style**: full (dumbbells + bodyweight), calisthenics
+  only (no dumbbells), or none (cardio + nutrition only).
 - **Dead-simple updating**: the only thing you ever enter is your weight. Step
   on the scale, type the number, save — the whole plan (calories, pace, goal
   date) recalculates instantly. A weight-trend chart appears once you have a few

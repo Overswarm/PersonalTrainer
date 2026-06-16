@@ -151,11 +151,20 @@ export default function PlanView({ profile, onEdit, onChange }) {
 
       <div className="card">
         <h2>Weekly workouts</h2>
-        <p className="sub">
-          {workout.daysPerWeek} strength day{workout.daysPerWeek > 1 ? 's' : ''} +{' '}
-          {workout.cardio.sessionsPerWeek}× cardio. Reps: <strong>{workout.scheme.reps}</strong> · sets:{' '}
-          <strong>{workout.scheme.sets}</strong> · tempo: {workout.scheme.tempo}.
-        </p>
+        {workout.strengthEnabled ? (
+          <p className="sub">
+            {workout.daysPerWeek} strength day{workout.daysPerWeek > 1 ? 's' : ''} +{' '}
+            {workout.cardio.sessionsPerWeek}× cardio.
+            {workout.trainingStyle === 'calisthenics' ? ' Calisthenics only (bodyweight & tower).' : ''} Reps:{' '}
+            <strong>{workout.scheme.reps}</strong> · sets: <strong>{workout.scheme.sets}</strong> · tempo:{' '}
+            {workout.scheme.tempo}.
+          </p>
+        ) : (
+          <p className="sub">
+            Cardio + nutrition only — no strength training, per your choice. You can turn workouts on anytime under
+            "Edit my info &amp; goals."
+          </p>
+        )}
         <div className="note">
           Estimated weekly burn from training: <strong>~{workout.weeklyBurnEstimate} cal</strong> (rough — METs vary by
           person). This is a bonus on top of your calorie target.
@@ -204,8 +213,8 @@ export default function PlanView({ profile, onEdit, onChange }) {
           </div>
         </div>
 
-        <div className="note">{workout.progressionNote}</div>
-        <div className="note">{workout.restDayNote}</div>
+        {workout.strengthEnabled && <div className="note">{workout.progressionNote}</div>}
+        {workout.strengthEnabled && <div className="note">{workout.restDayNote}</div>}
       </div>
 
       <div className="btn-row">
