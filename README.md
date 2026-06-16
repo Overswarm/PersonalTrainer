@@ -25,21 +25,30 @@ feature**, not an afterthought.
 - **Equipment-aware routines** for dumbbells (2–25 lb) and a pull-up/dip/push-up
   tower, with warm-ups, cool-downs, rest days, and a progressive-overload scheme
   that works with *fixed* weights (reps → sets → tempo → harder variation).
-- **Logging & adaptation**: log weigh-ins (which update your plan's calorie
-  target automatically) and workouts; see a weight-trend chart and a streak.
+- **Dead-simple updating**: the only thing you ever enter is your weight. Step
+  on the scale, type the number, save — the whole plan (calories, pace, goal
+  date) recalculates instantly. A weight-trend chart appears once you have a few
+  weigh-ins.
 - **Libraries**: a filterable exercise library and a meal-example library
   emphasizing calories + protein — from "chicken & brown rice" to "frozen
   pepperoni pizza" and "Tuna Helper and peas."
 - **Backup/restore** to a JSON file, because browser storage can be wiped.
 
-## Running it
+## Running it (easiest)
+
+On Windows, just **double-click `RUN.bat`**. The first run installs what it
+needs (you'll need [Node.js](https://nodejs.org) installed once), then it builds
+the app and opens it in your browser. Leave the black window open while you use
+it; close it when you're done.
+
+## Running it (manual / other platforms)
 
 ```bash
 npm install
 npm run dev      # open the printed localhost URL in Chrome
 ```
 
-To produce a static build you can open directly:
+To produce a static build and serve it:
 
 ```bash
 npm run build    # outputs to dist/

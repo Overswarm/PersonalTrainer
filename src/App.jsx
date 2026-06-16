@@ -10,7 +10,6 @@ import {
 } from './db.js'
 import SetupWizard from './components/SetupWizard.jsx'
 import PlanView from './components/PlanView.jsx'
-import LogView from './components/LogView.jsx'
 import LibraryView from './components/LibraryView.jsx'
 
 function newProfile() {
@@ -144,7 +143,6 @@ export default function App() {
             <nav className="tabs">
               {[
                 ['plan', 'Plan'],
-                ['log', 'Log'],
                 ['library', 'Library'],
                 ['settings', 'Settings'],
               ].map(([id, label]) => (
@@ -165,8 +163,7 @@ export default function App() {
         />
       ) : (
         <>
-          {tab === 'plan' && <PlanView profile={active} onEdit={() => setEditing(true)} />}
-          {tab === 'log' && <LogView profile={active} onChange={persist} />}
+          {tab === 'plan' && <PlanView profile={active} onEdit={() => setEditing(true)} onChange={persist} />}
           {tab === 'library' && <LibraryView profile={active} />}
           {tab === 'settings' && (
             <div className="card">

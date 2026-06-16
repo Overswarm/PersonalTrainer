@@ -1,15 +1,20 @@
-import React from 'react'
+import React, { useState } from 'react'
+import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceLine } from 'recharts'
 import { Stat, hyperTag } from './ui.jsx'
 import { generateWorkoutPlan, generateNutritionPlan } from '../engine/plan.js'
 import { healthyWeightRange, bmi, projectedGoalDate } from '../engine/calc.js'
 import { EXERCISE_BY_ID } from '../data/exercises.js'
+
+const today = () => new Date().toISOString().slice(0, 10)
 
 function fmtDate(d) {
   if (!d) return '—'
   return d.toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' })
 }
 
-export default function PlanView({ profile, onEdit }) {
+export default function PlanView({ profile, onEdit, onChange }) {
+  const [weight, setWeight] = useState('')
+
   const nutrition = generateNutritionPlan(profile)
   const workout = generateWorkoutPlan(profile)
   const healthy = healthyWeightRange(profile)
@@ -19,13 +24,62 @@ export default function PlanView({ profile, onEdit }) {
 
   const inHealthyRange = profile.weightLb >= healthy.lowLb && profile.weightLb <= healthy.highLb
 
+  // The only thing you ever log: your weight. Saving it updates your current
+  // weight, which recalculates the whole plan below.
+  const weightLog = profile.weightLog || []
+  function saveWeight() {
+    const lb = Number(weight)
+    if (!lb) return
+    const date = today()
+    const nextLog = [...weightLog.filter((w) => w.date !== date), { date, lb }].sort((a, b) =>
+      a.date.localeCompare(b.date),
+    )
+    onChange({ ...profile, weightLog: nextLog, weightLb: lb })
+    setWeight('')
+  }
+  const chartData = weightLog.map((w) => ({ date: w.date.slice(5), lb: w.lb }))
+
   return (
     <>
       <div className="card">
+        <h2>Weigh in</h2>
+        <p className="sub">Step on the scale, type the number, save. That's the whole routine — your plan updates instantly.</p>
+        <div className="log-row">
+          <input
+            className="inline-input"
+            type="number"
+            value={weight}
+            onChange={(e) => setWeight(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && saveWeight()}
+            placeholder={`${profile.weightLb}`}
+          />
+          <button className="btn" onClick={saveWeight}>
+            Save weight
+          </button>
+          <span className="grow muted">Current: {profile.weightLb} lb</span>
+        </div>
+        {chartData.length >= 2 && (
+          <div style={{ height: 220, marginTop: 16 }}>
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={chartData} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
+                <XAxis dataKey="date" stroke="#9aa7b4" fontSize={12} />
+                <YAxis domain={['auto', 'auto']} stroke="#9aa7b4" fontSize={12} />
+                <Tooltip contentStyle={{ background: '#1a212b', border: '1px solid #2c3744', borderRadius: 8 }} />
+                <ReferenceLine
+                  y={profile.goalWeightLb}
+                  stroke="#4ade80"
+                  strokeDasharray="4 4"
+                  label={{ value: 'goal', fill: '#4ade80', fontSize: 11 }}
+                />
+                <Line type="monotone" dataKey="lb" stroke="#38bdf8" strokeWidth={2} dot={{ r: 3 }} />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        )}
+      </div>
+
+      <div className="card">
         <h2>{profile.name}'s plan</h2>
-        <p className="sub">
-          Targets recalculate from your current weight — re-open this after logging weigh-ins to keep it honest.
-        </p>
         <div className="stat-grid">
           <Stat num={`${profile.weightLb} lb`} label="Current weight" />
           <Stat num={`${profile.goalWeightLb} lb`} label="Goal weight" accent />
@@ -65,7 +119,7 @@ export default function PlanView({ profile, onEdit }) {
         )}
 
         <h3 style={{ marginTop: 18 }}>Suggested meal sizes</h3>
-        <p className="sub">Build your own meals to fit these — see the Meals tab for examples. Aim to spread protein across the day.</p>
+        <p className="sub">Build your own meals to fit these — see the Library tab for examples. Aim to spread protein across the day.</p>
         <table className="meals">
           <thead>
             <tr>
